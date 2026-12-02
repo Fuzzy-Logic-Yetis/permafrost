@@ -66,7 +66,8 @@ expire; unpinned entries expire after a configurable period.**
 - Trunk-based: `main` is always releasable.
 - Short-lived feature branches (`feat/panel-ui`). Every change reaches `main` through a PR
   with green CI (ADR-027). `main` is protected: no direct pushes, the `test` check must pass.
-  The owner merges. Agents open PRs and never merge them.
+  The coordinator session merges, pinned to the reviewed head SHA (ADR-031); the owner can
+  always merge or override. Other agents open PRs and never merge them.
 - Tags: `vMAJOR.MINOR.PATCH` (SemVer).
 
 ## Definition of Done
@@ -144,8 +145,11 @@ below, so a session never needs to open Ridgeline to follow it (ADR-026):
 - **Handoff.** Before a session is cleared, run `/handoff`. It rewrites docs/HANDOFF.md
   and says when it is safe to `/clear`. A session-start hook (`.claude/settings.json`)
   loads that note and `git status` into every new or cleared session.
-- **Pull requests, then the owner merges** (ADR-027). Agents work on a branch, open a PR,
-  and wait for CI. Changes to the security-sensitive areas above get their independent
+- **Pull requests, then the coordinator merges** (ADR-027, ADR-031). Agents work on a
+  branch, open a PR, and wait for CI. When CI `test` is green they send the coordinator
+  session ("Main Coordinator") the PR number and full head SHA. The coordinator reviews and
+  merges that exact SHA. A push after review needs a new review. No other agent merges; the
+  owner can always merge, override or take merging back. Changes to the security-sensitive areas above get their independent
   review on the PR, before merge, not in a later batch.
 - **Review findings.** Fix build bugs directly, then say what changed and in which commit.
   Bring a finding to the owner *before* fixing it only when the fix would change a decision
@@ -158,7 +162,7 @@ below, so a session never needs to open Ridgeline to follow it (ADR-026):
   review comment an agent writes starts with `🤖 <model>:` (for example `🤖 Fable:`), so the
   owner can tell agent replies from their own.
 - **Not adopted here:** the agent merge gate script, the wait script and machine identity
-  (the owner merges every PR by hand), Linear (GitHub issues and milestones; see
+  (a single coordinator merges, pinned to the reviewed SHA), Linear (GitHub issues and milestones; see
   docs/PROJECT_PLAN.md), and the multi-machine topology.
 
 ## How future Claude sessions should work

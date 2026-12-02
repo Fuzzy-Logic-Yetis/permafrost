@@ -1344,6 +1344,8 @@ files and ADRs.
 
 ## ADR-027: Every change through a pull request; adopt the newer org rules
 
+*Partly superseded by ADR-031: who merges. Everything else here still stands.*
+
 **Context.** Until now almost every change went straight to `main`: one PR in the
 project's history. Independent reviews ran in batches after the code had landed (ADR-017,
 ADR-025), so a finding in the encryption or concealed-content code was already on `main`,
@@ -1556,3 +1558,28 @@ normal paste to opening the menu. Concealed-item handling is touched only to gat
 but it still gets an independent review (CLAUDE.md org standards). New transforms are one
 core enum case plus its availability rule and its tests.
 
+## ADR-031: The coordinator session reviews and merges, pinned to the reviewed SHA
+
+*Supersedes the "owner merges by hand" part of ADR-027. Everything else in ADR-027 stands.*
+
+**Context.** ADR-027 has the owner merge every PR by hand. Agent sessions now produce
+several PRs a day, and a coordinator session ("Main Coordinator", on the owner's PC) reviews
+them. Anthony confirmed the new arrangement in the Permafrost worker session on 2026-12-02:
+"the coordinator reviews and merges your PRs, pinned to the reviewed version".
+
+**Decision.**
+
+1. When a PR's CI `test` check is green, the worker sends the coordinator the PR number and
+   the full head SHA. The coordinator reviews that SHA and merges it pinned
+   (`gh pr merge --match-head-commit <sha>`). If the branch moved after review, it is
+   reviewed again.
+2. Only the coordinator merges. Other agent sessions open PRs and never merge them.
+3. The owner can always merge, override a decision, or take merging back.
+4. Nothing else changes. `main` stays protected, and red CI is never merged. Security-
+   sensitive changes still get their independent review on the PR (CLAUDE.md). ADR-level
+   decisions still need the owner's confirmation in the session that makes the change.
+
+**Consequences.** PRs merge without waiting on the owner. The pinned SHA means what merges is
+exactly what was reviewed. The coordinator is now a single point of review, so its review
+must be real, not a rubber stamp. The independent-review rule for security-sensitive areas
+still requires a reviewer that did not write the change.
