@@ -31,10 +31,11 @@ Core requirements (MVP):
 The table above covers the MVP only and stops at M5 by design — post-MVP work is tracked by
 version in [ROADMAP.md](ROADMAP.md), not by milestone here.
 
-**Current state (2026-10-13):** v0.1.0–v0.6.0 implementation complete, including QR
-omission notices, opt-in encrypted sensitive QR metadata, trigram (mid-word) search, and
-`app:` source-app filtering. Version strings read 0.6.0. The last published GitHub release
-remains v0.1.0; no v0.5.0 or v0.6.0 tag has been published. See [ROADMAP.md](ROADMAP.md) and
+**Current state (2026-12-02):** v0.1.0–v0.8.0 implementation complete. Since v0.6.0: one
+search grammar with time filters, `is:`/`app:` suggestions and filter chips (the v0.7 work),
+and the `⌘⏎` "Paste as…" menu (v0.8, ADR-030). Version strings read 0.8.0; there is no
+separate v0.7 release. The last published GitHub release remains v0.1.0; the v0.8.0 tag
+waits for the manual checklist on a rebuilt app. See [ROADMAP.md](ROADMAP.md) and
 [BACKLOG.md](BACKLOG.md) for remaining review hardening, deferred findability follow-ups
 (concealed-content search chief among them), and distribution work. Xcode and Instruments
 are available on the development Mac.
