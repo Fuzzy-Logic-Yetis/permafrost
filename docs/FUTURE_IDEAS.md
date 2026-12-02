@@ -8,13 +8,12 @@ Note: image/screen-snip history is **not** on this list — it shipped in the MV
 requirement. OCR on snips (Vision framework, on-device) is also no longer on this list —
 it shipped 2026-07-08, see docs/BACKLOG.md item 13. At-rest encryption for concealed
 (password) items is also no longer on this list — promoted to an active ADR-021 plan
-2026-07-21, see docs/BACKLOG.md item 4.
+2026-07-21, see docs/BACKLOG.md item 4. Simple transforms on paste (trim, case,
+JSON) are also no longer on this list — promoted to the "Paste as…" menu plan 2026-12-02,
+see ADR-030 and docs/BACKLOG.md v0.7 item 11.
 
 ## Likely someday
 
-- **Simple transforms on paste** (trim, lowercase, JSON-pretty) — paste-as-plain-text
-  itself shipped 2026-07-21 via ADR-018, no longer on this list; this is just the
-  further transform-on-paste idea that was originally bundled with it.
 - **Clipboard collections** — named groups of pinned items (e.g., "onboarding links").
 
 ## Possibly
@@ -26,7 +25,10 @@ it shipped 2026-07-08, see docs/BACKLOG.md item 13. At-rest encryption for conce
 - Expanded multi-line text preview on hover or selection, so long clips can be inspected
   without making the default Win+V-style panel feel bulky.
 - Snippet templates with placeholders (danger zone: suite-creep)
-- Developer mode: pretty-print/inspect JSON, JWT decode, hex view (local-only)
+- Developer mode: inspect JSON, JWT decode, hex view (local-only). JSON formatting on
+  paste is planned in ADR-030.
+- Paste as a `.txt`, `.png` or `.html` file (PowerToys Advanced Paste). Not in ADR-030:
+  drag-out already makes files, and paste-as-file needs managed temporary files.
 - AppleScript/Shortcuts automation surface ("get latest clipboard entry matching …")
 - Plugin/extension API (almost certainly suite-creep; would need overwhelming demand)
 
@@ -36,4 +38,6 @@ it shipped 2026-07-08, see docs/BACKLOG.md item 13. At-rest encryption for conce
   encrypted with keys the server never sees, and still probably no.
 - Teams/sharing features
 - Windows/Linux ports
-- AI anything that requires a network call
+- AI anything that requires a network call (includes PowerToys-style AI spelling/grammar
+  fixes and "paste as anything", ADR-030)
+- Audio/video transcoding on paste (PowerToys Advanced Paste; suite-creep, ADR-030)

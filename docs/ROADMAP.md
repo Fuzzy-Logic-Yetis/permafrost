@@ -105,6 +105,16 @@ collapsed into the concealed-only filter above once a concrete use case was pinn
 tabs were never confirmed as fixing the actual reported problem once real search turned out
 to be the root cause, not list layout.
 
+## v0.7 — Search grammar, filters, Paste as… (in progress, not tagged)
+
+- ~~One search grammar~~ (ADR-028), ~~time filters~~ (ADR-029), ~~`is:` and `app:`
+  suggestions~~, ~~filter chips~~ — landed on `main`, see docs/BACKLOG.md "Next up (v0.7)".
+- **"Paste as…" menu** (ADR-030, planned) — `⌘⏎` offers Plain text, Markdown, JSON
+  formatted or compact, Trimmed, lowercase, UPPERCASE for the selected item, transformed
+  at paste time. Inspired by PowerToys Advanced Paste; its AI, transcoding and
+  paste-as-file actions are deliberately not adopted.
+- Paused: searchable concealed content (BACKLOG v0.7 item 1).
+
 ## v1.0 — Distribution
 
 Gate: project owner joins the Apple Developer Program ($99/yr) — deliberately deferred
