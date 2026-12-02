@@ -10,7 +10,7 @@ it shipped 2026-07-08, see docs/BACKLOG.md item 13. At-rest encryption for conce
 (password) items is also no longer on this list — promoted to an active ADR-021 plan
 2026-07-21, see docs/BACKLOG.md item 4. Simple transforms on paste (trim, case,
 JSON) are also no longer on this list — promoted to the "Paste as…" menu plan 2026-12-02,
-see ADR-030 and docs/BACKLOG.md v0.7 item 11.
+see ADR-030 and docs/BACKLOG.md v0.8 item 1.
 
 ## Likely someday
 
