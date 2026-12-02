@@ -1558,6 +1558,13 @@ normal paste to opening the menu. Concealed-item handling is touched only to gat
 but it still gets an independent review (CLAUDE.md org standards). New transforms are one
 core enum case plus its availability rule and its tests.
 
+**Amendment, 2026-12-02 (BACKLOG v0.8 item 1a).** Point 8's validity check is a small
+strict RFC 8259 validator in `JSONReformatter`, not `JSONSerialization`. While building
+it, tests showed that `JSONSerialization` accepts some invalid JSON (`{"a":1,}`, which
+the formatter then turned into a dangling comma) and rejects some valid JSON (`1e400`).
+The validator also caps nesting at 512 levels, so a pathological paste can't recurse
+deeply. Nothing else in the decision changes.
+
 ## ADR-031: The coordinator session reviews and merges, pinned to the reviewed SHA
 
 *Supersedes the "owner merges by hand" part of ADR-027. Everything else in ADR-027 stands.*

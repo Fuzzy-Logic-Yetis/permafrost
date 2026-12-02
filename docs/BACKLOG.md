@@ -293,13 +293,17 @@ The raw review was curated here and in ADR-023; no finding was silently discarde
     transform-on-paste actions for the selected text item: Plain text, Markdown, JSON
     formatted or compact, Trimmed, lowercase, UPPERCASE. Only actions that apply are
     shown, concealed items get Plain text only, and `⌘⏎` on an image pastes normally.
-    Inspired by PowerToys Advanced Paste (Anthony, 2026-12-02; milestone v0.8, Anthony 2026-12-02). Build plan, one PR each:
-    - **1a — Core transforms.** `PasteTransform` enum in `PermafrostCore` with
-      `availableTransforms(for:)` and `apply(_:to:)`; trim and case; a token-based JSON
-      reformatter that keeps key order and number literals exactly (ADR-030 point 8),
-      plus the 1 MB cap. Tests: every availability rule, a concealed item offers only
-      Plain text, JSON round-trips for key order, big integers, decimals, escapes,
-      unicode, empty `{}`/`[]` and invalid input.
+    Inspired by PowerToys Advanced Paste (Anthony, 2026-12-02; milestone v0.8, also
+    Anthony, 2026-12-02). Build plan, one PR each:
+    - ~~**1a — Core transforms.**~~ **DONE 2026-12-02.** `PasteTransform` in
+      `PermafrostCore`: `available(for:)` (in menu order) and `apply(to:)`; trim and
+      case; `JSONReformatter`, which re-indents or compacts the token stream so key order
+      and number literals stay exactly as copied (ADR-030 point 8), with the 1 MB cap.
+      Validity is checked by a small strict validator, not `JSONSerialization`
+      (ADR-030 amendment). Markdown stays unoffered until 1b. Tests in
+      `PasteTransformTests.swift`: every availability rule, concealed offers only Plain
+      text, key order, big integers, decimals, escapes, unicode, empty containers,
+      invalid input, nesting depth and the size cap.
     - **1b — Markdown.** A core `StyledText` model and `MarkdownRenderer`, tested for
       emphasis, nesting, links, lists, escaping, flattened tables, inline code, and an
       all-monospace editor copy becoming one fenced block. An app-target
