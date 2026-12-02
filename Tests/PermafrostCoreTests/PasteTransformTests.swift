@@ -45,8 +45,12 @@ import Testing
         #expect(PasteTransform.available(for: image).isEmpty)
     }
 
-    @Test func markdownIsNotOfferedUntilTheRendererExists() {
-        #expect(!PasteTransform.available(for: textItem("Bold", rich: true)).contains(.markdown))
+    @Test func markdownIsOfferedOnlyForItemsWithRichData() {
+        #expect(
+            PasteTransform.available(for: textItem("Bold", rich: true))
+                == [.plainText, .markdown, .lowercase, .uppercase])
+        #expect(!PasteTransform.available(for: textItem("Bold")).contains(.markdown))
+        #expect(PasteTransform.available(for: textItem(nil, rich: true, concealed: true)) == [.plainText])
     }
 
     @Test func everyActionHasAUniqueKey() {

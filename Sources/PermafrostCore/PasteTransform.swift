@@ -45,10 +45,13 @@ public enum PasteTransform: String, CaseIterable, Sendable {
         guard item.kind == .text else { return [] }
         if item.isConcealed { return [.plainText] }
         guard let text = item.text else { return [] }
-        return allCases.filter { $0.applies(to: text) }
+        return allCases.filter {
+            $0 == .markdown ? item.richData != nil : $0.applies(to: text)
+        }
     }
 
-    /// The text to paste, or nil when this action doesn't apply to `text`.
+    /// The text to paste, or nil when this action doesn't apply to `text`. Markdown is
+    /// always nil here: it is rendered from the item's rich data (`MarkdownRenderer`).
     public func apply(to text: String) -> String? {
         guard applies(to: text) else { return nil }
         switch self {
@@ -65,8 +68,8 @@ public enum PasteTransform: String, CaseIterable, Sendable {
     private func applies(to text: String) -> Bool {
         switch self {
         case .plainText: true
-        // Rendered from the item's rich data, which `apply(to:)` doesn't see. Offered once
-        // the renderer exists (docs/BACKLOG.md v0.8 item 1b).
+        // Rendered from the item's rich data, which `apply(to:)` doesn't see;
+        // `available(for:)` offers it whenever the item has rich data.
         case .markdown: false
         case .jsonFormatted, .jsonCompact: JSONReformatter.isContainer(text)
         case .trimmed: Self.trim(text) != text

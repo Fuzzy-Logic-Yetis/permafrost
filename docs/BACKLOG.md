@@ -304,18 +304,26 @@ The raw review was curated here and in ADR-023; no finding was silently discarde
       `PasteTransformTests.swift`: every availability rule, concealed offers only Plain
       text, key order, big integers, decimals, escapes, unicode, empty containers,
       invalid input, nesting depth and the size cap.
-    - **1b — Markdown.** A core `StyledText` model and `MarkdownRenderer`, tested for
-      emphasis, nesting, links, lists, escaping, flattened tables, inline code, and an
-      all-monospace editor copy becoming one fenced block. An app-target
-      `RichTextReader` turns `richData` RTF into `StyledText`, tested with RTF fixtures
-      made by `NSAttributedString` (Word-, Notes- and browser-shaped samples).
+    - ~~**1b — Markdown.**~~ **DONE 2026-12-02.** Core `StyledText` and
+      `MarkdownRenderer` (`MarkdownRendererTests.swift`: emphasis, merged runs, links,
+      escaping, line starts, hard breaks, nested and numbered lists, inline code, fenced
+      blocks including an all-monospace editor copy). App-target `RichTextReader` turns
+      `richData` RTF into `StyledText` (`RichTextReaderTests.swift`, end to end from
+      browser HTML through `HTMLRichTextConverter`, and from TextEdit-style and
+      editor-style RTF). AppKit reports lists and table cells as paragraph structure;
+      macOS 15 also keeps the list marker as text (newer releases drop it), so the reader
+      strips a leading `\t<marker>\t`. Leading indentation is dropped so it never turns
+      into a Markdown code block. Table rows
+      flatten to one line, cells joined by " | ". `PasteTransform.available(for:)` now
+      offers Markdown for any unconcealed text item with rich data.
     - **1c — Panel UI.** `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,
       `markUsed`); `PanelModel` menu state (`openPasteAsMenu`, `movePasteAsSelection`,
       `commitPasteAs(_:)`); `⌘⏎` and the letter keys in `PanelController.handle`; the
       list view; the "Paste As ▸" context submenu. Tests: `FakePasteService` records
       transformed pastes; `⌘⏎` on an image pastes normally; letter keys while the
       menu is open choose an action and don't change the query; Esc closes the menu
-      without pasting; the menu resets on panel open. Same PR: docs/UX.md keyboard map and
+      without pasting; the menu resets on panel open. If the RTF can't be read at paste
+      time, Markdown falls back to a plain-text paste. Same PR: docs/UX.md keyboard map and
       context menu, docs/TESTING.md manual checks, ROADMAP/BACKLOG marked done.
       Independent review on this PR (it gates concealed items).
     - **Not doing:** AI actions, transcoding, paste-as-file (see ADR-030 and
