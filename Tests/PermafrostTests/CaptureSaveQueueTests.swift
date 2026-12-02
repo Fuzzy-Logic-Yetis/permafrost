@@ -208,15 +208,21 @@ import PermafrostCore
                 retentionPolicy: RetentionPolicy()))
         #expect(recognizer.waitUntilStarted(timeout: 5))
 
+        // A dedicated thread, not `DispatchQueue.global()`: on a loaded CI runner the shared
+        // pool can be busy with other parallel tests long enough that the clear never starts
+        // inside the timeout. The timeouts are generous because they only cost time on failure.
+        let clearStarted = DispatchSemaphore(value: 0)
         let cleared = DispatchSemaphore(value: 0)
-        DispatchQueue.global().async {
+        Thread {
+            clearStarted.signal()
             try? queue.clearHistory(keepPinned: false)
             cleared.signal()
-        }
+        }.start()
+        #expect(clearStarted.wait(timeout: .now() + 30) == .success)
         // The clear is queued behind the running OCR job, so it cannot finish yet.
         #expect(cleared.wait(timeout: .now() + 0.3) == .timedOut)
         recognizer.release()
-        #expect(cleared.wait(timeout: .now() + 5) == .success)
+        #expect(cleared.wait(timeout: .now() + 30) == .success)
 
         queue.waitUntilIdle()
         #expect(try store.count() == 0)
@@ -581,7 +587,7 @@ private final class BlockingQueueTextRecognizer: TextRecognizing, @unchecked Sen
 
     func recognizeText(in imageData: Data) -> String? {
         started.signal()
-        _ = gate.wait(timeout: .now() + 10)
+        _ = gate.wait(timeout: .now() + 60)
         return nil
     }
 
