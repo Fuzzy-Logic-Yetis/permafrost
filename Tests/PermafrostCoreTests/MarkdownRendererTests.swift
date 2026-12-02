@@ -46,6 +46,11 @@ import Testing
         #expect(render([Paragraph(runs: [Run("a - b, 1. c")])]) == "a - b, 1. c")
     }
 
+    @Test func leadingIndentationIsDroppedSoItNeverBecomesACodeBlock() {
+        #expect(render([Paragraph(runs: [Run("\t    indented")])]) == "indented")
+        #expect(render([Paragraph(runs: [Run("    - dash")])]) == #"\- dash"#)
+    }
+
     @Test func paragraphsAreSeparatedByBlankLinesAndEmptyOnesDropped() {
         let output = render([
             Paragraph(runs: [Run("one")]), Paragraph(runs: []), Paragraph(runs: [Run("  ")]),

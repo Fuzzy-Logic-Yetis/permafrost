@@ -82,6 +82,26 @@ import Testing
         #expect(try markdown(fromRTF: rtf(document)) == "- One\n    1. Sub\n- Two")
     }
 
+    /// macOS 15 keeps list marker text when reading RTF; newer releases drop it. Build the
+    /// macOS 15 shape directly so both are covered on any machine.
+    @Test func listMarkerTextIsStrippedWhenPresent() {
+        let bullets = NSTextList(markerFormat: .disc, options: 0)
+        let numbers = NSTextList(markerFormat: .decimal, options: 0)
+        let document = NSMutableAttributedString()
+        func item(_ text: String, lists: [NSTextList]) {
+            let style = NSMutableParagraphStyle()
+            style.textLists = lists
+            document.append(NSAttributedString(string: text, attributes: [.paragraphStyle: style]))
+        }
+        item("\t•\tOne\n", lists: [bullets])
+        item("\t1.\tSub\n", lists: [bullets, numbers])
+        item("\t•\t\tindented\n", lists: [bullets])
+        item("No marker\n", lists: [bullets])
+        item("\tlone tab", lists: [])
+        let output = MarkdownRenderer.render(RichTextReader.styledText(from: document))
+        #expect(output == "- One\n    1. Sub\n- indented\n- No marker\n\nlone tab")
+    }
+
     @Test func emptyDataGivesNil() {
         #expect(RichTextReader.styledText(fromRTF: Data()) == nil)
     }

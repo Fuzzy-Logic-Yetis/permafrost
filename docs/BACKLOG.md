@@ -310,8 +310,10 @@ The raw review was curated here and in ADR-023; no finding was silently discarde
       blocks including an all-monospace editor copy). App-target `RichTextReader` turns
       `richData` RTF into `StyledText` (`RichTextReaderTests.swift`, end to end from
       browser HTML through `HTMLRichTextConverter`, and from TextEdit-style and
-      editor-style RTF). AppKit drops list marker text on read and reports lists and
-      table cells as paragraph structure, so no marker stripping is needed. Table rows
+      editor-style RTF). AppKit reports lists and table cells as paragraph structure;
+      macOS 15 also keeps the list marker as text (newer releases drop it), so the reader
+      strips a leading `\t<marker>\t`. Leading indentation is dropped so it never turns
+      into a Markdown code block. Table rows
       flatten to one line, cells joined by " | ". `PasteTransform.available(for:)` now
       offers Markdown for any unconcealed text item with rich data.
     - **1c — Panel UI.** `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,

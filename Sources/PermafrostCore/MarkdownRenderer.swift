@@ -138,17 +138,17 @@ public enum MarkdownRenderer {
         return result
     }
 
-    /// Text that would start a heading, list, quote or rule at the start of a line.
+    /// Drops leading spaces and tabs (Markdown would read four of them as a code block and
+    /// ignores fewer), then escapes text that would start a heading, list, quote or rule.
     private static func escapeLineStart(_ line: String) -> String {
-        let trimmed = line.drop(while: { $0 == " " })
-        let indent = String(line.prefix(line.count - trimmed.count))
-        guard let first = trimmed.first else { return line }
-        if "#+-=".contains(first) { return indent + "\\" + trimmed }
+        let trimmed = String(line.drop(while: { $0 == " " || $0 == "\t" }))
+        guard let first = trimmed.first else { return trimmed }
+        if "#+-=".contains(first) { return "\\" + trimmed }
         let digits = trimmed.prefix(while: \.isASCIIDigit)
         if !digits.isEmpty, let after = trimmed.dropFirst(digits.count).first, after == "." || after == ")" {
-            return indent + digits + "\\" + trimmed.dropFirst(digits.count)
+            return digits + "\\" + trimmed.dropFirst(digits.count)
         }
-        return line
+        return trimmed
     }
 
     private static func longestBacktickRun(in text: String) -> Int {
