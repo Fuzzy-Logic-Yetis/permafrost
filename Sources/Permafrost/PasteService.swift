@@ -107,6 +107,18 @@ final class PasteService {
         return sendPasteKeystrokeIfTrusted() ? .pasted : .copiedOnly
     }
 
+    /// ADR-030 "Paste as…": pastes text already transformed from `item` (Markdown, JSON,
+    /// trimmed, case). Writes `.string` only, like plain-text paste, and marks the source
+    /// item used; the transformed text is never saved as history (`onPasteboardWritten`).
+    @discardableResult
+    func pasteText(_ text: String, from item: ClipboardItem) -> PasteOutcome {
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        onPasteboardWritten()
+        markUsed(item)
+        return sendPasteKeystrokeIfTrusted() ? .pasted : .copiedOnly
+    }
+
     @discardableResult
     func pasteOCRText(_ item: ClipboardItem) -> Bool {
         copyOCRTextToPasteboard(item)

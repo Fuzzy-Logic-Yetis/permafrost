@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 
@@ -600,6 +601,146 @@ import PermafrostCore
     // on this feature branch per CLAUDE.md's "every commit is a working state" protecting
     // `main`'s releasability, not every intermediate branch commit (see ADR-018 test plan).
 
+    // MARK: "Paste as…" (ADR-030)
+
+    @Test func pasteAsMenuOffersWhatAppliesAndPastesTheTransformedText() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: #" {"b":1,"a":[2]} "#), now: now)
+        var closed = 0
+        model.onCommit = { closed += 1 }
+        model.prepareForShow()
+
+        model.openPasteAsMenu()
+        #expect(
+            model.pasteAsActions == [
+                .plainText, .jsonFormatted, .jsonCompact, .trimmed, .lowercase, .uppercase,
+            ])
+        model.movePasteAsSelection(by: 2)
+        model.commitHighlightedPasteAs()
+
+        #expect(pasteService.pastedTransformedTexts == [#"{"b":1,"a":[2]}"#])
+        #expect(pasteService.pastedTexts.isEmpty)
+        #expect(closed == 1)
+        #expect(!model.isPasteAsMenuShown)
+    }
+
+    @Test func letterKeysPickActionsAndUnknownLettersDoNothing() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: "Mixed Case"), now: now)
+        model.prepareForShow()
+        model.openPasteAsMenu()
+
+        #expect(!model.commitPasteAs(key: "j"))  // not JSON: not offered
+        #expect(model.isPasteAsMenuShown)
+        #expect(model.commitPasteAs(key: "u"))
+
+        #expect(pasteService.pastedTransformedTexts == ["MIXED CASE"])
+    }
+
+    @Test func plainTextFromTheMenuUsesThePlainTextPath() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: "abc"), now: now)
+        model.prepareForShow()
+        model.openPasteAsMenu()
+
+        model.commitPasteAs(key: "p")
+
+        #expect(pasteService.pastedAsPlainTexts == ["abc"])
+        #expect(pasteService.pastedTransformedTexts.isEmpty)
+    }
+
+    @Test func concealedItemsOfferOnlyPlainTextThroughTheDecryptingPath() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: "  Secret{}  ", isConcealed: true), now: now)
+        model.prepareForShow()
+        #expect(model.selectedItem?.isConcealed == true)
+
+        model.openPasteAsMenu()
+        #expect(model.pasteAsActions == [.plainText])
+        // Actions that weren't offered can't be forced.
+        model.commitPasteAs(.uppercase)
+        #expect(pasteService.pastedTransformedTexts.isEmpty)
+        #expect(pasteService.pastedAsPlainTexts.isEmpty)
+
+        model.commitHighlightedPasteAs()
+        #expect(pasteService.pastedAsPlainTexts.count == 1)
+        #expect(pasteService.pastedTransformedTexts.isEmpty)
+    }
+
+    @Test func commandReturnOnAnImagePastesNormally() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(imageData: Data([1, 2, 3])), now: now)
+        model.prepareForShow()
+
+        model.openPasteAsMenu()
+
+        #expect(!model.isPasteAsMenuShown)
+        #expect(pasteService.pastedTexts.count == 1)
+    }
+
+    @Test func closingTheMenuPastesNothingAndItResetsWhenThePanelOpens() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: "text"), now: now)
+        model.prepareForShow()
+
+        model.openPasteAsMenu()
+        model.closePasteAsMenu()
+        #expect(!model.isPasteAsMenuShown)
+
+        model.openPasteAsMenu()
+        model.movePasteAsSelection(by: 1)
+        model.prepareForShow()
+        #expect(!model.isPasteAsMenuShown)
+        #expect(model.pasteAsIndex == 0)
+
+        model.openPasteAsMenu()
+        model.query = "t"  // typing (or anything that changes the query) closes it
+        #expect(!model.isPasteAsMenuShown)
+        #expect(pasteService.pastedTexts.isEmpty && pasteService.pastedTransformedTexts.isEmpty)
+    }
+
+    @Test func markdownIsRenderedFromTheItemsRichText() throws {
+        let (store, model, pasteService) = try makeModel()
+        let rich = NSMutableAttributedString(
+            string: "bold", attributes: [.font: NSFont.boldSystemFont(ofSize: 12)])
+        rich.append(NSAttributedString(string: " plain", attributes: [.font: NSFont.systemFont(ofSize: 12)]))
+        let rtf = try rich.data(
+            from: NSRange(location: 0, length: rich.length),
+            documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf])
+        try store.save(ClipboardCapture(text: "bold plain", richData: rtf), now: now)
+        model.prepareForShow()
+
+        model.openPasteAsMenu()
+        #expect(model.pasteAsActions.contains(.markdown))
+        model.commitPasteAs(key: "m")
+
+        #expect(pasteService.pastedTransformedTexts == ["**bold** plain"])
+    }
+
+    @Test func unreadableRichTextFallsBackToPlainText() throws {
+        let (store, model, pasteService) = try makeModel()
+        try store.save(ClipboardCapture(text: "fallback", richData: Data([0xFF, 0x00])), now: now)
+        model.prepareForShow()
+
+        model.openPasteAsMenu()
+        model.commitPasteAs(key: "m")
+
+        #expect(pasteService.pastedAsPlainTexts == ["fallback"])
+        #expect(pasteService.pastedTransformedTexts.isEmpty)
+    }
+
+    @Test func contextMenuOpensTheMenuForThatCard() throws {
+        let (store, model, _) = try makeModel()
+        try store.save(ClipboardCapture(text: "older"), now: now)
+        try store.save(ClipboardCapture(text: "newer"), now: now.addingTimeInterval(1))
+        model.prepareForShow()
+
+        model.openPasteAsMenu(index: 1)
+
+        #expect(model.selectedItem?.text == "older")
+        #expect(model.isPasteAsMenuShown)
+    }
+
     @Test func commitSelectionAsPlainTextCallsPlainTextPasteNotRichPaste() throws {
         let (store, model, pasteService) = try makeModel()
         try store.save(ClipboardCapture(text: "rich me"), now: now)
@@ -666,6 +807,7 @@ private final class FakePasteService: PanelPasteServing {
     var copiedOCRTexts: [String] = []
     var pastedOCRTexts: [String] = []
     var pastedAsPlainTexts: [String] = []
+    var pastedTransformedTexts: [String] = []
     var onPaste: () -> Void = {}
 
     init(result: Bool) {
@@ -681,6 +823,12 @@ private final class FakePasteService: PanelPasteServing {
 
     func pasteAsPlainText(_ item: ClipboardItem) -> PasteOutcome {
         pastedAsPlainTexts.append(item.text ?? "")
+        onPaste()
+        return outcome
+    }
+
+    func pasteText(_ text: String, from item: ClipboardItem) -> PasteOutcome {
+        pastedTransformedTexts.append(text)
         onPaste()
         return outcome
     }

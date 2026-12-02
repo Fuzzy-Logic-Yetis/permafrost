@@ -41,6 +41,13 @@ struct PanelView: View {
                 // item's content instead of resetting to redacted.
                 .id(item.id)
             }
+            if model.isPasteAsMenuShown {
+                PasteAsMenu(
+                    actions: model.pasteAsActions,
+                    highlighted: model.pasteAsIndex,
+                    pick: { model.commitPasteAs($0) },
+                    cancel: { model.closePasteAsMenu() })
+            }
         }
         .frame(width: PanelLayout.width, height: PanelLayout.height)
         .background(.regularMaterial)
@@ -160,6 +167,14 @@ struct PanelView: View {
                             model.commit(index: index)
                         }
                         .contextMenu {
+                            // ADR-030: opens the same in-panel list as ⌘⏎. Not a submenu of
+                            // the actions themselves, because SwiftUI builds context menus
+                            // with the card, and deciding what applies parses the text.
+                            if item.kind == .text {
+                                Button("Paste As…") {
+                                    model.openPasteAsMenu(index: index)
+                                }
+                            }
                             // ADR-021 follow-up: retroactive concealment for content
                             // captured without the source app's concealed marker.
                             if item.kind == .text, !item.isConcealed, let id = item.id {
@@ -826,5 +841,58 @@ private enum WhitespaceVisualizer {
         )
         markers.foregroundColor = .secondary
         return markers
+    }
+}
+
+/// ADR-030 "Paste as…" list, shown over the panel for the selected item. Each row shows its
+/// letter; ↑/↓ and ⏎, a letter, or a click pick one; Esc or a click outside closes it.
+private struct PasteAsMenu: View {
+    let actions: [PasteTransform]
+    let highlighted: Int
+    let pick: (PasteTransform) -> Void
+    let cancel: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.15)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: cancel)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Paste as")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 2)
+                ForEach(Array(actions.enumerated()), id: \.element) { index, action in
+                    Button {
+                        pick(action)
+                    } label: {
+                        HStack(spacing: 10) {
+                            Text(String(action.key).uppercased())
+                                .font(.callout.monospaced())
+                                .foregroundStyle(.secondary)
+                                .frame(width: 14)
+                            Text(action.title)
+                            Spacer(minLength: 0)
+                            if index == highlighted {
+                                Text("⏎").foregroundStyle(.tertiary)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            index == highlighted ? Color.accentColor.opacity(0.18) : .clear,
+                            in: RoundedRectangle(cornerRadius: 5))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(8)
+            .frame(width: 240)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+            .shadow(radius: 8)
+        }
     }
 }

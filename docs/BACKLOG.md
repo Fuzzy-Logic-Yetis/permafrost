@@ -316,7 +316,12 @@ The raw review was curated here and in ADR-023; no finding was silently discarde
       into a Markdown code block. Table rows
       flatten to one line, cells joined by " | ". `PasteTransform.available(for:)` now
       offers Markdown for any unconcealed text item with rich data.
-    - **1c — Panel UI.** `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,
+    - ~~**1c — Panel UI.**~~ **DONE 2026-12-02.** As planned below, with two changes:
+      the right-click menu has one **Paste As…** item that opens the same in-panel list
+      (not a submenu of actions; ADR-030 amendment), and review P3s from 1b are folded in:
+      Markdown is offered only for rich data up to 1 MB (`PasteTransform.maxRichDataBytes`),
+      and `&name;` / `&#123;` lookalikes are escaped so they stay literal. Plan as written:
+      `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,
       `markUsed`); `PanelModel` menu state (`openPasteAsMenu`, `movePasteAsSelection`,
       `commitPasteAs(_:)`); `⌘⏎` and the letter keys in `PanelController.handle`; the
       list view; the "Paste As ▸" context submenu. Tests: `FakePasteService` records

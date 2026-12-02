@@ -50,6 +50,9 @@ import Testing
             PasteTransform.available(for: textItem("Bold", rich: true))
                 == [.plainText, .markdown, .lowercase, .uppercase])
         #expect(!PasteTransform.available(for: textItem("Bold")).contains(.markdown))
+        var huge = textItem("Bold", rich: true)
+        huge.richData = Data(count: PasteTransform.maxRichDataBytes + 1)
+        #expect(!PasteTransform.available(for: huge).contains(.markdown))
         #expect(PasteTransform.available(for: textItem(nil, rich: true, concealed: true)) == [.plainText])
     }
 
