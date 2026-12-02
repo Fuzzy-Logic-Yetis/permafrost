@@ -1468,3 +1468,91 @@ Mac that travels across time zones sees the window move. Because age follows las
 `age:<1h` answers "what have I used lately", not strictly "what did I first copy lately".
 No schema change.
 
+## ADR-030: "Paste as…" — transform-on-paste actions menu
+
+*Builds on ADR-018 (paste as plain text). Backlog v0.7 item 11. Status: proposed
+2026-12-02; accepted when the owner merges the PR that adds it.*
+
+**Context.** PowerToys Advanced Paste (Windows) offers paste-time actions: plain text,
+Markdown, JSON, image to text, AI spelling and grammar fixes, paste as a file, and audio or
+video transcoding. Anthony asked which of these belong in Permafrost (2026-12-02) and
+approved planning the build ("Yes, open the PR and plan out the build"). Permafrost already
+has two of them: plain text (ADR-018) and image to text (on-device OCR, ADR-022). FUTURE_IDEAS
+already listed "simple transforms on paste (trim, lowercase, JSON-pretty)".
+
+**Decision.**
+
+1. **One menu, not one shortcut per action.** `⌘⏎` opens a small "Paste as…" list over the
+   selected card. Inside it, `↑`/`↓` and `⏎` pick an action, each action also has a letter,
+   and `Esc` closes the list without pasting. While the list is open it takes every key:
+   letters, arrows, `⏎` and `Esc` never reach the always-live search field. `Esc` closes
+   things in this order: the list, then the preview, then the search text, then the panel.
+   PowerToys gives each action its own global
+   hotkey; Permafrost doesn't, because per-action hotkeys use up shortcuts and need settings.
+   Today `⌘⏎` falls through to a normal paste. That is a behavior change, recorded here.
+   `⇧⏎` stays as the direct plain-text paste. On an image item `⌘⏎` does a normal paste,
+   as it does today. This matches ADR-018's forgiving `⇧⏎` fallback.
+2. **Mouse path.** The card's context menu gains a "Paste As ▸" submenu with the same
+   actions. The hover row stays as it is: it already holds up to five icons (OCR, plain
+   text, conceal, reveal, pin, share, delete, depending on the item), and one more would
+   crowd it.
+3. **The actions (v1).** Only the actions that apply to the selected item are shown:
+
+   | Letter | Action | Shown when |
+   |---|---|---|
+   | P | Plain text | text item (same as `⇧⏎`) |
+   | M | Markdown | text item with rich data (`richData`) |
+   | J | JSON, formatted | trimmed text is a valid JSON object or array |
+   | C | JSON, compact | same as above |
+   | T | Trimmed | trimming whitespace changes the text |
+   | L | lowercase | text has cased letters |
+   | U | UPPERCASE | text has cased letters |
+
+4. **Transform at paste time, never stored.** The stored item doesn't change, and the
+   transformed result is not saved as a new history item. Like ADR-018, the paste writes
+   `.string` only, uses `PasteboardWatcher.ignoreOwnWrite()`, and marks the source item
+   used.
+5. **Concealed items get Plain text only.** The plain-text path already goes through
+   `revealedText(for:)` (ADR-021). The other transforms would be a new path for decrypted
+   text, with no clear use for passwords. So no new path for concealed plaintext exists.
+6. **Image items: the menu doesn't open.** `⌘⏎` pastes normally (point 1). OCR "Paste Text" already lives in the preview.
+   Paste-as-file is out of scope (see "Not doing").
+7. **Pure transforms live in `PermafrostCore`.** These include trim, case, the JSON
+   reformatter, the availability rules, and Markdown output from a neutral styled-text
+   model. All of them get unit tests. `PermafrostCore` stays free of AppKit (CLAUDE.md).
+   Reading RTF into `NSAttributedString` needs AppKit, so a small app-target reader converts
+   `richData` into the core model (paragraphs, list level and marker, and runs with bold,
+   italic, strikethrough, monospace and link).
+8. **The JSON reformatter re-indents tokens; it doesn't rebuild values.** `JSONSerialization`
+   only checks that the JSON is valid. Formatting walks the token stream and re-indents it,
+   because a round trip through `JSONSerialization` reorders keys (via `NSDictionary`) and
+   rewrites number literals (large integers and decimals become `Double`). Changing the
+   user's data while claiming to "format" it is not acceptable.
+9. **Markdown scope.** Supported: paragraphs, bold, italic, strikethrough, links, and
+   bulleted or numbered lists (from `NSTextList`), including nesting. Monospace text maps
+   to code. A monospace run inside a proportional paragraph becomes inline backticks.
+   Whole monospace paragraphs, including consecutive ones, become one fenced code block.
+   That's the usual shape of a copy from Xcode, VS Code or Terminal, which arrives entirely
+   monospace. Literal text is escaped. Headings are not inferred, because RTF has no heading
+   semantics and guessing from font size gets it wrong. Tables flatten to one line per row.
+10. **Cost.** Availability is computed when the menu opens, not on each selection change, so
+    moving with the arrow keys never parses JSON. JSON actions are offered for text up to
+    1 MB.
+
+**Not doing.**
+
+- **AI spelling and grammar, AI "paste as anything".** These need a network model. CLAUDE.md:
+  no network code; FUTURE_IDEAS: "AI anything that requires a network call" is never.
+- **Audio and video transcoding.** This isn't a clipboard job; it's the productivity-suite
+  non-goal.
+- **Paste as `.txt`, `.png` or `.html` file.** Possibly later (FUTURE_IDEAS). Drag-out
+  (ADR-020) already turns a card into a file on the Desktop, and pasting a file needs a
+  temporary file whose lifetime has to be managed.
+- **A setting to hide or reorder actions, and per-action global hotkeys.** Build these only
+  if the menu proves too slow in daily use.
+
+**Consequences.** No schema, dependency, permission or network change. `⌘⏎` changes from a
+normal paste to opening the menu. Concealed-item handling is touched only to gate the menu,
+but it still gets an independent review (CLAUDE.md org standards). New transforms are one
+core enum case plus its availability rule and its tests.
+
