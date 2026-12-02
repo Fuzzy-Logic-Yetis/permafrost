@@ -1472,8 +1472,8 @@ No schema change.
 
 ## ADR-030: "Paste as…" — transform-on-paste actions menu
 
-*Builds on ADR-018 (paste as plain text). Backlog v0.7 item 11. Status: proposed
-2026-12-02; accepted when the owner merges the PR that adds it.*
+*Builds on ADR-018 (paste as plain text). Backlog v0.8 item 1 (first filed as v0.7 item
+11; Anthony moved it to v0.8 on 2026-12-02). Status: accepted 2026-12-02 (#32).*
 
 **Context.** PowerToys Advanced Paste (Windows) offers paste-time actions: plain text,
 Markdown, JSON, image to text, AI spelling and grammar fixes, paste as a file, and audio or

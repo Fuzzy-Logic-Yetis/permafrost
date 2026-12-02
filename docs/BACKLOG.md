@@ -287,23 +287,25 @@ The raw review was curated here and in ADR-023; no finding was silently discarde
     Follow-up, same day: an `app` chip (`⌥A`) that removes the open-time app filter and puts
     it back from the remembered opened-from app. Anthony: always shown, labelled just "app".
 
-11. **"Paste as…" menu (ADR-030).** `⌘⏎` (and a "Paste As ▸" context submenu) offers
+## Next up (v0.8)
+
+1. **"Paste as…" menu (ADR-030).** `⌘⏎` (and a "Paste As ▸" context submenu) offers
     transform-on-paste actions for the selected text item: Plain text, Markdown, JSON
     formatted or compact, Trimmed, lowercase, UPPERCASE. Only actions that apply are
     shown, concealed items get Plain text only, and `⌘⏎` on an image pastes normally.
-    Inspired by PowerToys Advanced Paste (Anthony, 2026-12-02). Build plan, one PR each:
-    - **11a — Core transforms.** `PasteTransform` enum in `PermafrostCore` with
+    Inspired by PowerToys Advanced Paste (Anthony, 2026-12-02; milestone v0.8, Anthony 2026-12-02). Build plan, one PR each:
+    - **1a — Core transforms.** `PasteTransform` enum in `PermafrostCore` with
       `availableTransforms(for:)` and `apply(_:to:)`; trim and case; a token-based JSON
       reformatter that keeps key order and number literals exactly (ADR-030 point 8),
       plus the 1 MB cap. Tests: every availability rule, a concealed item offers only
       Plain text, JSON round-trips for key order, big integers, decimals, escapes,
       unicode, empty `{}`/`[]` and invalid input.
-    - **11b — Markdown.** A core `StyledText` model and `MarkdownRenderer`, tested for
+    - **1b — Markdown.** A core `StyledText` model and `MarkdownRenderer`, tested for
       emphasis, nesting, links, lists, escaping, flattened tables, inline code, and an
       all-monospace editor copy becoming one fenced block. An app-target
       `RichTextReader` turns `richData` RTF into `StyledText`, tested with RTF fixtures
       made by `NSAttributedString` (Word-, Notes- and browser-shaped samples).
-    - **11c — Panel UI.** `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,
+    - **1c — Panel UI.** `PasteService.paste(_:as:)` (string-only write, `ignoreOwnWrite`,
       `markUsed`); `PanelModel` menu state (`openPasteAsMenu`, `movePasteAsSelection`,
       `commitPasteAs(_:)`); `⌘⏎` and the letter keys in `PanelController.handle`; the
       list view; the "Paste As ▸" context submenu. Tests: `FakePasteService` records
