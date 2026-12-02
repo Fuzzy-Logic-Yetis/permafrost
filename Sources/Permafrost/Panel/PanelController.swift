@@ -154,6 +154,26 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func handle(_ input: KeyInput) -> Bool {
         guard panel.isKeyWindow else { return false }
 
+        // ADR-030: while "Paste as…" is open it takes every key, so nothing reaches the
+        // always-live search field. Esc closes the menu first (then preview, search, panel).
+        if model.isPasteAsMenuShown {
+            switch input.keyCode {
+            case kVKEscape: model.closePasteAsMenu()
+            case kVKUpArrow: model.movePasteAsSelection(by: -1)
+            case kVKDownArrow: model.movePasteAsSelection(by: 1)
+            case kVKReturn, kVKKeypadEnter: model.commitHighlightedPasteAs()
+            default:
+                if input.modifiers.subtracting(.shift).isEmpty, let key = input.baseKey?.first {
+                    model.commitPasteAs(key: key)
+                }
+            }
+            return true
+        }
+        if input.modifiers == .command, input.keyCode == kVKReturn || input.keyCode == kVKKeypadEnter {
+            model.openPasteAsMenu()
+            return true
+        }
+
         if model.isPreviewShown, model.selectedItem?.hasOCRText == true {
             if input.modifiers == [.option, .command], input.baseKey == "c" {
                 model.copySelectedOCRText()

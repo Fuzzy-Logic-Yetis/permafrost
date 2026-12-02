@@ -69,6 +69,7 @@ struct FooterBar: View {
         HStack(spacing: 8) {
             KeyHint(key: "⏎", label: "paste")
             KeyHint(key: "⇧⏎", label: "plain")
+            KeyHint(key: "⌘⏎", label: "paste as")
             KeyHint(key: "␣", label: "preview")
             KeyHint(key: "⌥P", label: "pin")
             KeyHint(key: "⌫", label: "delete")

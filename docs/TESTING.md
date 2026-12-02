@@ -269,6 +269,18 @@ outside the app (e.g. CI or a broken build that won't launch):
     `app` stays off; click `app` again → filtered to the same app again. Open from an app that is
     not on the list → `app` is off but clickable and filters to that app. The panel stays one
     width in every state; nothing wraps or clips.
+5l. **Paste as…** (ADR-030): the footer shows `⌘⏎ paste as` and the row still fits on one
+    line. Copy `{"b":1, "a":[2.10, 12345678901234567890]}` from a text editor, open the
+    panel, `⌘⏎` → the list shows Plain text, JSON formatted, JSON compact, lowercase,
+    UPPERCASE. Press `J` in TextEdit (plain text mode) → pasted indented, keys still `b`
+    then `a`, numbers exactly `2.10` and `12345678901234567890`. Copy a bold + bulleted
+    passage from Safari, `⌘⏎` `M` into a plain-text editor → `**bold**` and `- item` lines.
+    Copy code from Xcode, `⌘⏎` `M` → one fenced block. While the list is open, typing
+    letters that aren't listed changes nothing (the search field stays as it was); `Esc`
+    closes only the list. Right-click a text card → **Paste As…** opens the same list for
+    that card. On a concealed (🔑) item `⌘⏎` shows Plain text only. On an image `⌘⏎`
+    pastes the image. The pasted text never appears as a new history item, and the
+    original item is unchanged (`⏎` still pastes the original).
 6. **Pin**: `⌥P` an item → it moves to the pinned section; restart the app → still pinned.
 7. **Retention**: in Settings set TTL to the test value (1 day), insert a row with an old
    `last_used_at` via `sqlite3`, relaunch → old unpinned row gone, pinned rows intact.

@@ -135,7 +135,8 @@ public enum MarkdownRenderer {
             if inlineSpecials.contains(character) { result.append("\\") }
             result.append(character)
         }
-        return result
+        // `&amp;` or `&#123;` would render as the character it names; `\&` keeps it literal.
+        return result.replacing(#/&(?=#?[A-Za-z0-9]+;)/#, with: "\\&")
     }
 
     /// Drops leading spaces and tabs (Markdown would read four of them as a code block and

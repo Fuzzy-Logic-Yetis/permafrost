@@ -111,9 +111,9 @@ to be the root cause, not list layout.
   suggestions~~, ~~filter chips~~ — landed on `main`, see docs/BACKLOG.md "Next up (v0.7)".
 - Paused: searchable concealed content (BACKLOG v0.7 item 1).
 
-## v0.8 — Paste as… (in progress)
+## v0.8 — Paste as… (built, not tagged)
 
-- **"Paste as…" menu** (ADR-030; BACKLOG v0.8 item 1) — `⌘⏎` offers Plain text, Markdown,
+- ~~**"Paste as…" menu**~~ (ADR-030; BACKLOG v0.8 item 1, done 2026-12-02) — `⌘⏎` offers Plain text, Markdown,
   JSON formatted or compact, Trimmed, lowercase, UPPERCASE for the selected item,
   transformed at paste time. Inspired by PowerToys Advanced Paste; its AI, transcoding and
   paste-as-file actions are deliberately not adopted. Placed in v0.8 by Anthony

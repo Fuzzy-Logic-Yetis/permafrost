@@ -37,6 +37,10 @@ import Testing
         #expect(render([paragraph]) == #"a\*b\_c \[x\](y) \<tag\> \`t\` \~s\~ back\\slash"#)
     }
 
+    @Test func entityLookalikesStayLiteral() {
+        #expect(render([Paragraph(runs: [Run("a &amp; b &#123; c & d")])]) == #"a \&amp; b \&#123; c & d"#)
+    }
+
     @Test func lineStartsThatWouldBecomeSyntaxAreEscaped() {
         #expect(render([Paragraph(runs: [Run("# not a heading")])]) == ##"\# not a heading"##)
         #expect(render([Paragraph(runs: [Run("- not a list")])]) == #"\- not a list"#)

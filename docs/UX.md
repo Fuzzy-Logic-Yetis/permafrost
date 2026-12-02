@@ -189,11 +189,12 @@ text card and use the lock icon (**Encrypt and Conceal**) to encrypt it manually
 | `↑` / `↓` | Move selection (moves through Recent, then Pinned); updates an open preview |
 | `⏎` | Paste selected into previous app, close |
 | `⇧⏎` | Paste selected **as plain text** (strips rich data); falls back to a normal paste on `.image` items (ADR-018) |
+| `⌘⏎` | Open **Paste as…** for the selected text item (ADR-030): a small list of the actions that apply — `P` Plain text, `M` Markdown (items with rich text), `J` JSON formatted / `C` compact (valid JSON objects and arrays), `T` Trimmed, `L` lowercase, `U` UPPERCASE. `↑`/`↓` + `⏎`, the letter, or a click pastes; `Esc` or a click outside closes it. While it is open, keys never reach the search field. Concealed items offer Plain text only. On an image, `⌘⏎` pastes normally. The stored item never changes. Also on a card's right-click menu: **Paste As…** |
 | `⌘1`–`⌘9` | Paste Nth **recent** item instantly — never addresses a pinned item, so pinning something never hijacks a quick-paste slot |
 | `⌥P` | Pin/unpin selected |
 | `␣` (field empty) | Toggle full preview of selected item |
 | `⌫` (field empty) | Delete selected entry |
-| `Esc` | Close preview if open, else clear search → close |
+| `Esc` | Close Paste as… if open, else close preview if open, else clear search → close |
 
 ## Bulk history actions
 

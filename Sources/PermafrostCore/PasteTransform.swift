@@ -37,6 +37,10 @@ public enum PasteTransform: String, CaseIterable, Sendable {
         }
     }
 
+    /// Larger rich data is never offered for Markdown: reading RTF runs on the main actor
+    /// at paste time, and a huge document would stall the panel.
+    public static let maxRichDataBytes = 1_000_000
+
     /// The actions that apply to `item`. Image items get none (`⌘⏎` pastes them normally).
     /// Concealed items get Plain text only, so no other action ever handles decrypted text
     /// (ADR-030 point 5). Call this when the menu opens, not on every selection change:
@@ -46,7 +50,9 @@ public enum PasteTransform: String, CaseIterable, Sendable {
         if item.isConcealed { return [.plainText] }
         guard let text = item.text else { return [] }
         return allCases.filter {
-            $0 == .markdown ? item.richData != nil : $0.applies(to: text)
+            $0 == .markdown
+                ? (item.richData.map { $0.count <= maxRichDataBytes } ?? false)
+                : $0.applies(to: text)
         }
     }
 

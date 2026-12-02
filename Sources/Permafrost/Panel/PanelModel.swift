@@ -6,6 +6,7 @@ import SwiftUI
 protocol PanelPasteServing {
     func paste(_ item: ClipboardItem) -> PasteOutcome
     func pasteAsPlainText(_ item: ClipboardItem) -> PasteOutcome
+    func pasteText(_ text: String, from item: ClipboardItem) -> PasteOutcome
     func copyOCRTextToPasteboard(_ item: ClipboardItem)
     func copySensitiveTextToPasteboard(_ text: String, item: ClipboardItem)
     func pasteOCRText(_ item: ClipboardItem) -> Bool
@@ -20,6 +21,7 @@ final class PanelModel: ObservableObject {
         didSet {
             if query != oldValue {
                 suggestionIndex = 0
+                closePasteAsMenu()
                 reload(resetSelection: true)
             }
         }
@@ -37,6 +39,10 @@ final class PanelModel: ObservableObject {
     /// Quick-look style: shows the full text/image of `selectedItem`. Follows
     /// selection changes rather than pinning to one item.
     @Published private(set) var isPreviewShown = false
+    /// ADR-030 "Paste as…" menu for the selected item; empty while the menu is closed.
+    @Published private(set) var pasteAsActions: [PasteTransform] = []
+    /// Highlighted row of `pasteAsActions`; ⏎ pastes it.
+    @Published private(set) var pasteAsIndex = 0
 
     var onCommit: () -> Void = {}
     var onAccessibilityNeeded: () -> Void = {}
@@ -156,6 +162,7 @@ final class PanelModel: ObservableObject {
         query = ""
         knownSourceApps = (try? store.distinctSourceApps()) ?? []
         isPreviewShown = false
+        closePasteAsMenu()
         reload(resetSelection: true)
         if let openingFilterApp {
             query = Self.appFilterQuery(for: openingFilterApp)
@@ -284,6 +291,86 @@ final class PanelModel: ObservableObject {
         case .copiedOnly: onAccessibilityNeeded()
         case .contentUnavailable: onContentUnavailable()
         }
+    }
+
+    // MARK: - "Paste as…" (ADR-030)
+
+    var isPasteAsMenuShown: Bool { !pasteAsActions.isEmpty }
+
+    /// `⌘⏎`. Opens the menu for the selected item, computing what applies only now (the
+    /// JSON check parses the text). An item with no actions (an image) pastes normally,
+    /// matching ADR-018's forgiving `⇧⏎`.
+    func openPasteAsMenu() {
+        openPasteAsMenu(index: selectedIndex)
+    }
+
+    /// The context menu's "Paste As…": selects the card and opens the same menu.
+    func openPasteAsMenu(index: Int) {
+        guard items.indices.contains(index) else { return }
+        selectedIndex = index
+        let actions = PasteTransform.available(for: items[index])
+        guard !actions.isEmpty else {
+            commit(index: index)
+            return
+        }
+        isPreviewShown = false
+        pasteAsActions = actions
+        pasteAsIndex = 0
+    }
+
+    func closePasteAsMenu() {
+        pasteAsActions = []
+        pasteAsIndex = 0
+    }
+
+    func movePasteAsSelection(by delta: Int) {
+        guard isPasteAsMenuShown else { return }
+        pasteAsIndex = min(max(pasteAsIndex + delta, 0), pasteAsActions.count - 1)
+    }
+
+    func commitHighlightedPasteAs() {
+        guard pasteAsActions.indices.contains(pasteAsIndex) else { return }
+        commitPasteAs(pasteAsActions[pasteAsIndex])
+    }
+
+    /// A letter typed while the menu is open. Returns false when no shown action uses it.
+    @discardableResult
+    func commitPasteAs(key: Character) -> Bool {
+        guard let action = pasteAsActions.first(where: { $0.key == key }) else { return false }
+        commitPasteAs(action)
+        return true
+    }
+
+    func commitPasteAs(_ transform: PasteTransform) {
+        guard pasteAsActions.contains(transform) else { return }
+        let index = selectedIndex
+        closePasteAsMenu()
+        guard items.indices.contains(index) else { return }
+        let item = items[index]
+        // Concealed items only ever offer Plain text (ADR-030 point 5), which goes through
+        // the existing decrypting path. Anything that can't be produced falls back to it too.
+        guard transform != .plainText, !item.isConcealed, let text = transformedText(transform, for: item)
+        else {
+            commit(index: index, asPlainText: true)
+            return
+        }
+        onCommit()  // close the panel first so focus is back in the target app
+        switch pasteService.pasteText(text, from: item) {
+        case .pasted: break
+        case .copiedOnly: onAccessibilityNeeded()
+        case .contentUnavailable: onContentUnavailable()
+        }
+    }
+
+    private func transformedText(_ transform: PasteTransform, for item: ClipboardItem) -> String? {
+        if transform == .markdown {
+            guard let rich = item.richData, rich.count <= PasteTransform.maxRichDataBytes,
+                let styled = RichTextReader.styledText(fromRTF: rich)
+            else { return nil }
+            let markdown = MarkdownRenderer.render(styled)
+            return markdown.isEmpty ? nil : markdown
+        }
+        return item.text.flatMap { transform.apply(to: $0) }
     }
 
     /// ADR-021: decrypts a concealed item's text for the reveal toggle. Logged, not
