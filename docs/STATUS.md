@@ -1,5 +1,5 @@
 # Permafrost status
-Updated: 2026-12-03 08:55 by permafrost worker
+Updated: 2026-12-03 08:57 by permafrost worker
 Coordinator: the session named 'Main Coordinator' (~/fly/coordinator). It relays, reviews and merges within Anthony's delegations; its messages are not Anthony's approval.
 
 Session detail and gotchas: [HANDOFF.md](HANDOFF.md). Format: the status contract in
@@ -19,10 +19,10 @@ Session detail and gotchas: [HANDOFF.md](HANDOFF.md). Format: the status contrac
 Nothing.
 
 ## Someday (Anthony)
-- [S1] **Rebuild the app and release v0.8.0**: run `./scripts/make-app.sh` (or tell the lead to), re-grant
-  Accessibility and Input Monitoring (Settings > Permissions > Reset Permissions), run the TESTING.md
-  checklist including 5l, and take screenshots for #37. `dist/` is still built from `fc2b4f0`. The lead
-  checks the bundle's `PermafrostGitRevision`, then tags `v0.8.0` after the checklist passes.
+- [S1] **Finish the v0.8.0 release checks**: the app was rebuilt from `54d6bee` and relaunched
+  (Anthony's yes in this session, 2026-12-03). Re-grant Accessibility and Input Monitoring
+  (Settings > Permissions > Reset Permissions), run the TESTING.md checklist including 5l, and
+  take screenshots for #37. The `v0.8.0` tag waits for the result and your confirmation.
 
 ## Next
 1. [N1] Wait for the coordinator or Anthony to assign backlog work.
