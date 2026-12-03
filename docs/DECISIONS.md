@@ -1565,7 +1565,7 @@ the formatter then turned into a dangling comma) and rejects some valid JSON (`1
 The validator also caps nesting at 512 levels, so a pathological paste can't recurse
 deeply. Nothing else in the decision changes.
 
-**Amendment, 2026-12-02 (BACKLOG v0.8 item 1c), proposed.** Point 2's mouse path is a
+**Amendment, 2026-12-02 (BACKLOG v0.8 item 1c), accepted (Anthony, 2026-12-03).** Point 2's mouse path is a
 single **Paste As…** item on the card's context menu. It opens the same in-panel list as
 `⌘⏎`, rather than a "Paste As ▸" submenu that lists the actions. SwiftUI builds a card's
 context menu content along with the card, so a submenu would decide what applies to every
