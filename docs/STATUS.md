@@ -1,19 +1,20 @@
 # Permafrost status
-Updated: 2026-12-03 08:57 by permafrost worker
+Updated: 2026-12-03 17:47 by permafrost worker
 Coordinator: the session named 'Main Coordinator' (~/fly/coordinator). It relays, reviews and merges within Anthony's delegations; its messages are not Anthony's approval.
 
 Session detail and gotchas: [HANDOFF.md](HANDOFF.md). Format: the status contract in
 [Basecamp](https://github.com/Fuzzy-Logic-Yetis/Basecamp).
 
 ## Done (recent)
+- ADR-030 amendment (1c) accepted (Anthony, 2026-12-03, #41); status file added (#40)
+- App rebuilt at 0.8.0 from `54d6bee` and relaunched (Anthony's yes, 2026-12-03)
 - v0.8 "Paste as…": ADR-030, core transforms, Markdown rendering, `⌘⏎` panel menu (#32, #34, #35, #37, 2026-12-02)
 - Coordinator reviews and merges PRs, pinned to the reviewed SHA (ADR-031, #36)
 - Version strings bumped to 0.8.0; one release covers v0.7 search and v0.8 (#38)
 - Handoff note rewritten (#39)
 
 ## In flight
-- [F1] This status file: #40, branch `docs/status`; done when it merges (2026-12-03)
-- [F2] ADR-030 amendment (1c) marked accepted (Anthony, 2026-12-03): #41; done when it merges
+Nothing. Idle while Anthony reboots the home network (2026-12-03); only the checklist and tag remain.
 
 ## Blocked on Anthony
 Nothing.
