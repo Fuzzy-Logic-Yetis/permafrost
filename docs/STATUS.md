@@ -12,15 +12,11 @@ Session detail and gotchas: [HANDOFF.md](HANDOFF.md). Format: the status contrac
 - Handoff note rewritten (#39)
 
 ## In flight
-- [F1] This status file, branch `docs/status` on lt-m2air; done when its PR merges (2026-12-03)
+- [F1] This status file: #40, branch `docs/status`; done when it merges (2026-12-03)
+- [F2] ADR-030 amendment (1c) marked accepted (Anthony, 2026-12-03): #41; done when it merges
 
 ## Blocked on Anthony
-- [Q1] **Q: Accept the ADR-030 amendment for "Paste As…" (1c)?** It is still marked "proposed" in DECISIONS.md.
-  The card's context menu has one "Paste As…" item that opens the in-panel list, not a "Paste As ▸"
-  submenu, because a submenu would be built for every card on every list render. Already shipped in #37.
-  The coordinator reports you accepted it there; ADR-031 needs your yes in the worker session.
-  - A: Accept; the lead opens a one-line PR marking it accepted (recommended)
-  - B: Reject; the lead proposes a submenu design and its cost first
+Nothing.
 
 ## Someday (Anthony)
 - [S1] **Rebuild the app and release v0.8.0**: run `./scripts/make-app.sh` (or tell the lead to), re-grant
