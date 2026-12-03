@@ -4,86 +4,119 @@ The state a fresh session needs, written by the previous session's `/handoff` (s
 [CLAUDE.md](../CLAUDE.md), "Org standards"). Rewritten each time, not appended; git keeps
 the history. Under 150 lines.
 
-Last written 2026-11-17, after the filter chips and the app chip merged.
+Last written 2026-12-02, after v0.8 "Paste as…" and the 0.8.0 version bump merged.
 
 ## State of `main`
 
-- v0.6.0 is the released version; the v0.7 search work and the filter chips have landed on
-  `main` but are not tagged. CI is green. Last change: the chip-row refresh fix (#29).
-- Landed since the last handoff: placeholder mentions `app:` (#25); the open-time app filter
-  quotes names with spaces (#26); filter chips under the search field, `⌥T today`, `⌥S pinned`,
-  `⌥C concealed`, `⌥I image`, `⌥L link`, reset every time the panel opens (#27); an `app` chip
-  (`⌥A`) that removes the open-time app filter and restores it from the remembered opened-from
-  app, and a panel width taken from its own chrome so nothing wraps (#28); the chip row
-  re-render fix (#29). Before that: v0.7 search (ADR-028 grammar, ADR-029 time filters,
-  `is:` and `app:` suggestions), H2 and M3.
-- Verified on the owner's MacBook Air: `swift build` succeeds, `swift test` passes (234
-  tests: 100 in the app target, 134 in core), `./scripts/check-docs.sh` reports consistent.
-- `main` is protected on GitHub (ADR-027): no direct pushes, and the CI `test` check must
-  pass. Secret scanning (with push protection) and Dependabot security updates are on.
+- Version strings read **0.8.0** (#38). One 0.8.0 release covers the v0.7 search work and
+  v0.8 Paste as…; there is no v0.7 release or tag (Anthony, 2026-12-02). **No `v0.8.0` tag
+  yet**: it waits for the rebuild and the manual checklist (Next steps).
+- Last change: `63e2a06 chore: bump version to 0.8.0 (#38)`. CI green.
+- Landed this session:
+  - #32: ADR-030 plan for "Paste as…".
+  - #33: de-flaked `clearWaitsForInFlightOCRAndLeavesNothingBehind`.
+  - #34: core transforms and `JSONReformatter`, BACKLOG v0.8 1a.
+  - #35: Markdown via `RichTextReader` and `MarkdownRenderer`, 1b.
+  - #37: the `⌘⏎` panel menu, 1c.
+  - #36: ADR-031, the coordinator merges.
+  - #38: the version bump.
+- Verified locally: `swift build`, `swift test` (119 app + 171 core tests) and
+  `./scripts/check-docs.sh` ("Docs consistent: v0.8.0") all pass.
 
 ## The running app
 
-- `dist/Permafrost.app` is `main` at `fc2b4f0` (everything above, through #29). Verify any
-  build with `/usr/libexec/PlistBuddy -c 'Print :PermafrostGitRevision'
-  dist/Permafrost.app/Contents/Info.plist`; it prints the commit the bundle was built from.
-- The owner relaunched it and confirmed the filter chips look right and the `app` chip works
-  (2026-11-17). Manual checks 5c to 5k in docs/TESTING.md are otherwise not all recorded as run.
-- Every ad-hoc rebuild is a new code identity: after relaunching, the owner re-grants
-  Accessibility and Input Monitoring (Settings > Permissions > Reset Permissions). A Developer
-  ID (v1.0) would end that. Rebuilding (`./scripts/make-app.sh`) is always the owner's call.
+- `dist/Permafrost.app` is older than all of the above; it was last built from `fc2b4f0`.
+  Check with `/usr/libexec/PlistBuddy -c 'Print :PermafrostGitRevision'
+  dist/Permafrost.app/Contents/Info.plist`.
+- Rebuilding (`./scripts/make-app.sh`) is Anthony's call. The coordinator has told him a
+  rebuild is now worthwhile. After a rebuild he re-grants Accessibility and Input
+  Monitoring (Settings > Permissions > Reset Permissions).
 
-## How to work here
+## How to work here (changed this session)
 
-- Every change goes on a branch, then a PR, then waits for CI. Agents open PRs and never
-  merge or push to `main`; the owner merges.
-- Work in a git worktree (`git worktree add ../permafrost-wt/<name> -b <branch>`), not by
-  switching branches in the main checkout. That checkout stays on `main` because it builds
-  the running app. Remove the worktree and branches after the PR merges.
-- Never run `scripts/make-app.sh`, touch `dist/`, or quit, kill, relaunch or reinstall the
-  running app unless the owner says to. `swift build` and `swift test` use `.build/`.
-- A coordinator session on another machine ("claude lead - opus") reviewed PRs earlier. On
-  2026-11-17 the owner said to leave it out (he cannot resume it), so do not message it unless
-  he asks. A relayed decision is never owner approval: ADR-level decisions need the owner's
-  confirmation in the session making the change (CLAUDE.md).
+- **ADR-031: the coordinator session ("Main Coordinator", on Anthony's PC) reviews and
+  merges every PR, pinned to the reviewed head SHA.**
+  - The worker never merges.
+  - When CI `test` is green, send the coordinator the PR number and the full head SHA,
+    using SendMessage to its bridge session.
+  - A push after review needs a re-review. Anthony can always merge or override.
+- Put small calls in the PR body under "Worker's calls". Bring to the coordinator only
+  real choices: user-visible behavior, ADRs, scope, concealed/export/backup, dependencies.
+  ADR-level changes still need Anthony's confirmation in the session that makes them.
+- **Wait for a message from the coordinator before starting backlog work.**
+- Work in a worktree (`git worktree add ../permafrost-wt/<name> -b <branch> origin/main`).
+  The main checkout stays on `main`.
+- Never run `scripts/make-app.sh`, touch `dist/`, or relaunch, kill or reset permissions
+  for the running app unless Anthony says so himself.
 - Agent PR and review comments start with `🤖 <model>:`.
-- `gh` lives at `/opt/homebrew/bin/gh` and is not on `PATH`. It was re-authenticated on
-  2026-11-17 (the old token had expired); it stores the token in `~/.config/gh/hosts.yml`.
-  If `gh` says the token is invalid, the owner runs `gh auth login -h github.com` himself.
-  Git prints an SSH "device not found" warning when the Yubikey is absent; fetches still work.
-  If CI shows "job was not acquired by Runner", it is GitHub macOS capacity: re-run it.
+- `gh` is at `/opt/homebrew/bin/gh` and is not on `PATH`.
 
 ## Open work
 
-- None in flight. No open branches or PRs. Worktrees: the main checkout and
-  `../permafrost-wt/handoff` (this PR, remove after it merges).
+- No open PRs. Remote branches: `main`, plus `fix/hotkey-preset-rollback` (#31's, merged;
+  the coordinator said it would clean it up). Worktrees: the main checkout, and
+  `../permafrost-wt/handoff-1202` for this note's PR (remove after it merges).
 
 ## Decisions not yet recorded
 
-- None.
+- None. Recorded this session:
+  - ADR-030 and its two amendments (strict JSON validator; single "Paste As…"
+    context-menu item).
+  - ADR-031.
+  - v0.8 placement, and no v0.7 tag (ROADMAP, PROJECT_PLAN).
 
 ## Next steps
 
-1. Wait for the owner to pick the next item.
-2. Backlog candidates (docs/BACKLOG.md): remaining review follow-ups M1, M4, M6 (import and
-   export hardening), M5 (lightweight list rows for screenshot-heavy history), M7 (restore
-   the hotkey preset after a failed registration), L2 (consistent reveal lifetime).
-3. Searchable concealed content (v0.7 item 1) is paused by the owner and needs its own ADR
-   plus independent review first.
-4. v1.0 distribution (Developer ID, notarization, Sparkle, Homebrew) is gated on the Apple
-   Developer Program; see docs/ROADMAP.md.
+1. **ADR-030 amendment (1c) is still marked "proposed"** in docs/DECISIONS.md. It covers
+   the context menu's single "Paste As…" item, which opens the in-panel list, instead of a
+   "Paste As ▸" submenu of actions. The coordinator reports Anthony accepted it in the
+   coordinator's session. ADR-031 point 4 needs his yes in the worker session. When he
+   says yes, open a one-line PR changing "proposed" to "accepted (Anthony, <date>)".
+2. **Rebuild, checklist, tag.** These steps wait on Anthony:
+   - He rebuilds the app and re-grants permissions.
+   - Run the docs/TESTING.md checklist, including the new **5l Paste as…**.
+   - Take screenshots for #37's record.
+   - Then tag `v0.8.0` (docs/RELEASE_PROCESS.md: `git tag -a v0.8.0 -m "v0.8.0"`, push
+     the tag, create the GitHub release without binaries).
+   - Push no tag before the checklist passes.
+3. Backlog candidates, only when the coordinator assigns them:
+   - Review follow-ups M1, M4 and M6 (import and export hardening).
+   - M5 (lightweight rows).
+   - L2 (reveal lifetime).
+   - Searchable concealed content (v0.7 item 1; paused, needs its own ADR and an
+     independent review).
 
 ## Gotchas
 
-- **SwiftUI skips re-rendering a subview whose inputs look equal.** Closures that read an
-  `ObservableObject` (`{ model.isChipActive($0) }`) look equal from one render to the next, so
-  the subview kept stale state (the `app` chip stayed dead, #29). Pass plain `Equatable`
-  values (see `ChipStates`), not model-reading closures.
-- The panel width is not a constant: `PanelLayout.width` is the wider of the chip row and the
-  footer hints, measured from the real views. Adding a chip or hint widens it.
-- `./scripts/check-docs.sh` treats every `docs/*.md` path it sees in any Markdown file as a
-  real file, and every `ADR-NNN` as an ADR in docs/DECISIONS.md. When citing other repos
-  (for example Ridgeline), use full URLs and don't use their ADR numbers.
-- Saving identical text twice dedups into one row and refreshes its source app, so tests
-  that need two rows must use different text.
-- `swift build` prints a Combine import warning in `SettingsView.swift`; it is only a warning.
+- **SSH to github.com:22 timed out from this Mac (2026-12-02).** Push over port 443
+  without editing config:
+  `GIT_SSH_COMMAND='ssh -o Hostname=ssh.github.com -o Port=443 -o HostKeyAlias=github.com'
+  git push …`. `HostKeyAlias` is needed because `known_hosts` has only `github.com`; it
+  still verifies strictly against that key.
+- **GitHub macOS runners are short on capacity.**
+  - Runs sit queued for 15 minutes, then are cancelled with zero steps. The annotation
+    reads "The job was not acquired by Runner of type hosted".
+  - Re-run once (`gh run rerun <id>`), not in a loop. If it fails again, tell the
+    coordinator.
+  - On 2026-12-02 an Actions outage also stopped PR events entirely. Closing and reopening
+    the PR re-triggers CI without changing the SHA.
+- **Squash merges break stacked PRs.**
+  - After the base PR squash-merges, rebase the next PR with
+    `git rebase --onto origin/main <old-base-sha>`.
+  - Check that the tree is unchanged with
+    `git rev-parse HEAD^{tree}` == `git rev-parse <reviewed-sha>^{tree}`, then retarget
+    with `gh pr edit N --base main`.
+  - The coordinator keeps its approval when the tree is identical.
+- **AppKit reads RTF differently by macOS version.** macOS 15 (the CI runner) keeps list
+  marker text (`"\t•\t"`) in the string; newer macOS drops it. `RichTextReader` strips it.
+  Local passes don't prove CI passes for AppKit-text code.
+- **`JSONSerialization` is not a JSON validator.** It accepts `{"a":1,}` and rejects
+  `1e400`. Use `JSONReformatter.isContainer`.
+- **SwiftUI skips re-rendering a subview whose inputs look equal.** Pass plain `Equatable`
+  values (see `ChipStates`), not closures that read the model.
+- **`.contextMenu` content is built along with each card.** Keep it cheap (the reason for
+  the ADR-030 amendment).
+- The panel width comes from the chip row and the footer hints (`PanelLayout.width`);
+  adding a hint, like `⌘⏎ paste as`, widens it.
+- `./scripts/check-docs.sh` treats every `docs/*.md` path and `ADR-NNN` as needing to
+  exist; cite other repos by full URL.
