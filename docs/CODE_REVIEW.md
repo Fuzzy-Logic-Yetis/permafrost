@@ -50,7 +50,7 @@ three dispositions recorded in `DECISIONS.md` or `BACKLOG.md`:
   settled.
 
 Only once every finding has a recorded disposition should the raw
-`docs/YYYY-MM-DD_codex_review.md` file be deleted (`git rm`), in the same commit as the
+`YYYY-MM-DD_codex_review.md` file in docs/ be deleted (`git rm`), in the same commit as the
 fixes and the `DECISIONS.md`/`BACKLOG.md` updates it produced.
 
 ## Baseline review prompt

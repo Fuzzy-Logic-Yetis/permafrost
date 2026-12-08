@@ -8,6 +8,8 @@
 #   3. A shipped feature never reached ROADMAP.md, so the documented entry path for a new
 #      session (CLAUDE.md -> PROJECT_PLAN.md -> ROADMAP.md) reported stale state (ADR-022).
 #   4. ADR cross-references are load-bearing here and a typo'd number is invisible.
+#   5. Markdown links and backticked repo paths that point nowhere (scripts/doclinks.py,
+#      vendored from Basecamp; needs python3, present on macOS and the CI runner).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -64,6 +66,13 @@ while IFS= read -r adr; do
     grep -qE "^## ${adr}:" docs/DECISIONS.md || note "referenced $adr has no section in docs/DECISIONS.md"
 done < <(grep -rhoE 'ADR-[0-9]{3}' --include="*.md" --include="*.swift" --include="*.sh" \
     . 2>/dev/null | grep -v '^\./\.build' | sort -u)
+
+# ── 5. Markdown links and backticked repo paths resolve ─────────────────────────
+if ! command -v python3 >/dev/null 2>&1; then
+    note "python3 not found, so scripts/doclinks.py could not run"
+elif ! links=$(python3 scripts/doclinks.py 2>&1); then
+    while IFS= read -r line; do note "doclinks: $line"; done <<<"$links"
+fi
 
 # ── Report ──────────────────────────────────────────────────────────────────────
 if [ -s "$problems" ]; then
